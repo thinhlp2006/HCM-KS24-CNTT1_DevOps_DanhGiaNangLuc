@@ -5,6 +5,7 @@ name: shoplite-km
 services:
   db:
     image: postgres:16-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_DB: shoplite
       POSTGRES_USER: shoplite
@@ -19,6 +20,8 @@ services:
 
   app:
     build: ../app
+    restart: unless-stopped
+    mem_limit: 512m
     environment:
       DB_HOST: db
       DB_NAME: shoplite
@@ -37,6 +40,7 @@ services:
 
   proxy:
     image: nginx:1.27-alpine
+    restart: unless-stopped
     ports:
       - "8080:80"
     volumes:

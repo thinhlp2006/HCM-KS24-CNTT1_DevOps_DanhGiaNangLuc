@@ -45,6 +45,8 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: ./app
+          build-args: |
+            APP_VERSION=${{ github.ref_name }}
           push: true
           tags: |
             ${{ steps.image.outputs.name }}:${{ github.ref_name }}
