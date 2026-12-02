@@ -27,7 +27,12 @@ Repository:
 | 5 | App có thể chạy trước khi DB sẵn sàng / `docker compose -f junior/docker-compose.yml logs app db`. | Thiếu healthcheck và điều kiện chờ readiness. | DB dùng `pg_isready -h 127.0.0.1`. app kiểm tra HTTP health. app/proxy chờ `service_healthy`. | `docker compose -f junior/docker-compose.yml up -d --build --wait`. `docker compose -f junior/docker-compose.yml ps`. |
 
 ### Pipeline phát hành (release.yml): lỗi đã sửa
-
+| # | Hiện tượng / nơi xem | Nguyên nhân | Cách sửa | Kiểm chứng |
+|---|---|---|---|---|
+| 1 | Tag release không kích hoạt workflow / .github/workflows/release.yml -> on.push và GitHub repository -> Actions -> Release image. | Lọc branches thay vì tags. | Dùng push.tags: ['release-*']. | Push một tag release mới rồi xem Actions; chưa thực hiện trong phiên này. |
+| 2 | Test dùng sai Java / GitHub Actions -> Release image -> lần chạy -> job image -> bước Setup Java/Test; đối chiếu app/build.gradle. | JDK 11, chạy wrapper ở gốc. | Temurin 17, cache Gradle, chạy bash ./gradlew --no-daemon test` trong app/. | Bước Test phải xanh trước publish; chưa chạy workflow từ GitHub. |
+| 3 | Build sai context / GitHub Actions -> Release image -> lần chạy -> job image -> bước Build and push và trường context trong workflow. | Context gốc không chứa Dockerfile app. | Đổi thành context: ./app. | docker build -t shoplite app: đã build local thành công |
+| 4 | Có nguy cơ push GHCR bị từ chối/sai tên image / GitHub Actions -> Release image -> lần chạy -> job image -> bước Login GHCR/Build and push; đối chiếu quyền job và tên image trong workflow. | Thiếu quyền ghi package; owner có thể chứa chữ hoa. | Cấp packages: write tại job, dùng GITHUB_TOKEN, chuyển owner thành chữ thường. | Kiểm tra log push và docker pull ghcr.io/thinhlp2006/shoplite-km:release-1 sau phát hành. |
 
 
 ### Bổ sung vận hành và phiên bản image
